@@ -1,0 +1,6 @@
+{
+  "name": "AzK AI",
+  "description": "Multilingual personal AI assistant and agent supporting Punjabi, Urdu, Hindi, and English with smart chat, internet research, study tasks, voice assistance, and safe Android device actions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

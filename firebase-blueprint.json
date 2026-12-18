@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated AzK AI user profile and language preference",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address"
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["auto", "en", "ur", "hi", "pa"],
+          "description": "Preferred assistant language code"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "displayName", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A multi-turn AI conversation session owned by a user",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner"
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation title"
+        },
+        "languageCode": {
+          "type": "string",
+          "enum": ["auto", "en", "ur", "hi", "pa"],
+          "description": "Detected or selected language code"
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Short preview of the latest message"
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Count of messages in the conversation"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "title", "languageCode", "lastMessagePreview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "An individual message within a user's conversation",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Denormalized Firebase Auth UID of the owner"
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Parent conversation ID"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Message sender role"
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content"
+        },
+        "language": {
+          "type": "string",
+          "description": "Detected language label"
+        },
+        "sources": {
+          "type": "array",
+          "description": "Optional list of web source links formatted as Title|URL"
+        },
+        "actionSummary": {
+          "type": "string",
+          "description": "Optional summary of an assistant action or plan"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "conversationId", "role", "text", "createdAt", "updatedAt"]
+    },
+    "AssistantTask": {
+      "title": "AssistantTask",
+      "description": "School assignment, study material, research note, or multi-step agent task",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner"
+        },
+        "title": {
+          "type": "string",
+          "description": "Task or assignment title"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["assignment", "essay", "research", "agent_task", "study_notes"],
+          "description": "Task category"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed notes, essay, solution, or summary content"
+        },
+        "steps": {
+          "type": "array",
+          "description": "Bounded list of step strings prefixed with 0| or 1|"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is finished"
+        },
+        "language": {
+          "type": "string",
+          "description": "Content language label"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "title", "category", "description", "steps", "completed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and language preferences"
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User's AI conversation sessions"
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a user's AI conversation"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AssistantTask" },
+      "description": "User's assignments, study notes, and multi-step AI agent tasks"
+    }
+  }
+}
